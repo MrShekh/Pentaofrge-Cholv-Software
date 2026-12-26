@@ -79,10 +79,7 @@ function isTruthyEnv(val?: string): boolean {
 
 export async function validateAppLicense(opts?: { force?: boolean }): Promise<LicenseState> {
   const origin = normalizeOrigin(process.env.PENTAFORGE_API_URL);
-  const isSuspended =
-    process.env.APP_SUSPENDED !== undefined
-      ? isTruthyEnv(process.env.APP_SUSPENDED)
-      : !origin;
+  const isSuspended = isTruthyEnv(process.env.APP_SUSPENDED);
 
   if (isSuspended) {
     return {
