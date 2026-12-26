@@ -34,10 +34,10 @@ const inFlight = (g._cholPfInFlight ??= new Map<string, Promise<LicenseState>>()
 
 export function fallbackPaymentInfo(): LicensePaymentInfo {
   return {
-    companyName: process.env.PENTAFORGE_SUPPORT_NAME || 'PentaForge Support',
-    supportPhone: process.env.PENTAFORGE_SUPPORT_PHONE || null,
-    upiId: process.env.PENTAFORGE_UPI_ID || null,
-    upiPayeeName: process.env.PENTAFORGE_UPI_PAYEE_NAME || null,
+    companyName: process.env.PENTAFORGE_SUPPORT_NAME || 'PentaForge',
+    supportPhone: process.env.PENTAFORGE_SUPPORT_PHONE || '9106744325',
+    upiId: process.env.PENTAFORGE_UPI_ID || 'shekhasifofficial2024-1@oksbi',
+    upiPayeeName: process.env.PENTAFORGE_UPI_PAYEE_NAME || 'Shekh Asif',
     paymentQrDataUrl: null,
   };
 }
@@ -78,7 +78,13 @@ function isTruthyEnv(val?: string): boolean {
 }
 
 export async function validateAppLicense(opts?: { force?: boolean }): Promise<LicenseState> {
-  if (isTruthyEnv(process.env.APP_SUSPENDED)) {
+  const origin = normalizeOrigin(process.env.PENTAFORGE_API_URL);
+  const isSuspended =
+    process.env.APP_SUSPENDED !== undefined
+      ? isTruthyEnv(process.env.APP_SUSPENDED)
+      : !origin;
+
+  if (isSuspended) {
     return {
       configured: true,
       valid: false,
@@ -100,7 +106,6 @@ export async function validateAppLicense(opts?: { force?: boolean }): Promise<Li
     };
   }
 
-  const origin = normalizeOrigin(process.env.PENTAFORGE_API_URL);
   const licenseKey = process.env.PENTAFORGE_LICENSE_KEY?.trim();
 
   if (!origin || !licenseKey) {

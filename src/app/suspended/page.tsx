@@ -37,6 +37,8 @@ export default function SuspendedPage() {
   }
 
   const pay = license?.paymentInfo;
+  const phoneDigits = (pay?.supportPhone || '').replace(/\D/g, '');
+  const waDigits = phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-100 p-5">
@@ -46,10 +48,10 @@ export default function SuspendedPage() {
         </span>
 
         <h1 className="text-xl font-bold text-white mb-2">
-          Annual Maintenance Renewal Pending
+          Annual Maintenance Renewal Pending (₹8,000/year)
         </h1>
         <p className="text-sm text-slate-300 leading-relaxed mb-4">
-          Access to this software has been temporarily paused because the annual server &amp; maintenance renewal is pending.
+          Access to this software has been temporarily paused because the annual server &amp; maintenance renewal of <strong className="text-white">₹8,000/year</strong> is pending.
         </p>
 
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300 leading-relaxed mb-5">
@@ -69,20 +71,39 @@ export default function SuspendedPage() {
               />
             )}
             {pay.upiPayeeName && (
-              <p className="text-sm font-semibold">{pay.upiPayeeName}</p>
+              <p className="text-sm font-bold">{pay.upiPayeeName}</p>
             )}
             {pay.upiId && (
-              <p className="text-sm font-mono font-bold text-blue-700">
+              <p className="text-sm font-mono font-bold text-blue-700 break-all">
                 UPI: {pay.upiId}
               </p>
             )}
           </div>
         )}
 
-        <p className="text-xs text-slate-400 mb-5">
-          {pay?.companyName || 'PentaForge Support'}
-          {pay?.supportPhone ? ` · Call / WhatsApp: ${pay.supportPhone}` : ''}
+        <p className="text-xs text-slate-400 mb-3">
+          {pay?.companyName || 'PentaForge'}
+          {pay?.supportPhone ? ` · ${pay.supportPhone}` : ''}
         </p>
+
+        {phoneDigits && (
+          <div className="flex flex-wrap gap-2 justify-center mb-4">
+            <a
+              href={`tel:${phoneDigits}`}
+              className="rounded-lg border border-blue-500/40 bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 font-semibold text-xs px-3.5 py-2 transition"
+            >
+              Call {pay?.supportPhone}
+            </a>
+            <a
+              href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hi ${pay?.upiPayeeName || 'Shekh Asif'}, I am sharing the annual maintenance renewal payment (Rs. 8,000) for our software.`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-semibold text-xs px-3.5 py-2 transition"
+            >
+              WhatsApp Payment Proof
+            </a>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2.5 justify-center">
           <button
