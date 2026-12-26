@@ -8,6 +8,7 @@ import { MobileQuickBar } from './MobileQuickBar';
 import { QuickTransactionModal } from './QuickTransactionModal';
 import { TransactionType } from '@prisma/client';
 import { CheckCircle2 } from 'lucide-react';
+import type { LicenseState } from '@/lib/pentaforgeLicense';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,10 +17,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const isAuthPage =
     pathname === '/login' ||
     pathname === '/forgot-password' ||
-    pathname === '/reset-password';
+    pathname === '/reset-password' ||
+    pathname === '/suspended';
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [user, setUser] = useState<{ name: string; username: string; role: string } | null>(null);
+  const [license, setLicense] = useState<LicenseState | null>(null);
 
   const [quickTxOpen, setQuickTxOpen] = useState(false);
   const [quickTxType, setQuickTxType] = useState<TransactionType>(TransactionType.IN);
@@ -29,6 +32,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     fetch('/api/auth/me')
       .then((res) => res.json())
       .then((data) => {
+        if (data.license) {
+          setLicense(data.license);
+          if (!data.license.valid && !isAuthPage) {
+            router.push('/suspended');
+            return;
+          }
+        }
         if (data.user) {
           setUser(data.user);
         } else if (!isAuthPage) {
@@ -75,6 +85,23 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           user={user}
         />
+
+        {license && license.valid && (license.maintenanceStatus === 'OVERDUE' || license.maintenanceStatus === 'DUE') && (
+          <div
+            className={`px-4 py-2 text-xs text-white text-center font-medium no-print ${
+              license.maintenanceStatus === 'OVERDUE' ? 'bg-red-700' : 'bg-amber-700'
+            }`}
+          >
+            <strong>
+              {license.maintenanceStatus === 'OVERDUE'
+                ? 'Annual maintenance renewal is OVERDUE.'
+                : 'Annual maintenance renewal is due soon.'}
+            </strong>{' '}
+            Please clear renewal to avoid service pause
+            {license.paymentInfo?.upiId ? ` (UPI: ${license.paymentInfo.upiId})` : ''}
+            {license.paymentInfo?.supportPhone ? ` · Contact: ${license.paymentInfo.supportPhone}` : ''}.
+          </div>
+        )}
 
         <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 py-4 md:py-5 pb-20 md:pb-8">
           {children}
